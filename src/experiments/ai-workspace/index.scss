@@ -370,7 +370,8 @@ body.ai-workspace-frame {
 .ai-workspace__message {
 	margin: 0;
 
-	p {
+	// Nested Markdown paragraphs manage their own spacing.
+	> p {
 		margin: 0;
 	}
 }
@@ -634,6 +635,29 @@ $code-line-height: 18px;
 	color: var(--wpds-color-foreground-content-neutral);
 }
 
+.ai-workspace__proposal-status {
+	align-self: flex-start;
+	padding: var(--wpds-dimension-padding-xs) var(--wpds-dimension-padding-sm);
+	border-radius: var(--wpds-border-radius-md);
+	background-color: var(--wpds-color-background-surface-neutral-weak);
+	font-size: var(--wpds-typography-font-size-xs);
+	font-weight: 600;
+}
+
+.ai-workspace__proposal-selection {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wpds-dimension-gap-sm);
+	font-weight: 600;
+
+	> p {
+		flex-basis: 100%;
+		font-weight: 400;
+	}
+}
+
 .ai-workspace__proposal-hint,
 .ai-workspace__proposal-created {
 	margin: 0;
@@ -643,9 +667,14 @@ $code-line-height: 18px;
 .ai-workspace__proposal-item {
 	display: flex;
 	flex-direction: column;
-	gap: var(--wpds-dimension-gap-xs);
-	padding-block-start: var(--wpds-dimension-padding-md);
-	border-block-start: 1px solid var(--wpds-color-stroke-surface-neutral-weak);
+	gap: var(--wpds-dimension-gap-sm);
+	padding: var(--wpds-dimension-padding-md);
+	border: 1px solid var(--wpds-color-stroke-surface-neutral-weak);
+	border-radius: var(--wpds-border-radius-md);
+
+	&.is-selected {
+		border-color: var(--wpds-color-stroke-interactive-brand);
+	}
 }
 
 .ai-workspace__proposal-value {
@@ -659,6 +688,10 @@ $code-line-height: 18px;
 	font-size: var(--wpds-typography-font-size-sm);
 	color: var(--wpds-color-foreground-content-neutral-weak);
 	cursor: var(--wpds-cursor-control);
+}
+
+.ai-workspace__proposal-preview[open] > summary {
+	margin-block-end: var(--wpds-dimension-gap-md);
 }
 
 /*
@@ -717,7 +750,7 @@ $code-line-height: 18px;
  */
 .ai-workspace__change-columns {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
 	gap: var(--wpds-dimension-gap-md);
 }
 
@@ -728,10 +761,24 @@ $code-line-height: 18px;
 	gap: var(--wpds-dimension-gap-xs);
 	min-width: 0;
 	overflow-wrap: anywhere;
+	padding: var(--wpds-dimension-padding-sm);
+	border-radius: var(--wpds-border-radius-md);
 }
 
 .ai-workspace__change-current {
 	color: var(--wpds-color-foreground-content-neutral-weak);
+	background-color: var(--wpds-color-background-surface-neutral-weak);
+}
+
+.ai-workspace__change-new {
+	border: 1px solid var(--wpds-color-stroke-surface-neutral-weak);
+}
+
+.ai-workspace__change-columns {
+	// Each comparison column includes its padding in its available width.
+	> * {
+		box-sizing: border-box;
+	}
 }
 
 .ai-workspace__change-heading {
@@ -775,6 +822,8 @@ $code-line-height: 18px;
 
 .ai-workspace__change-actions {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 	gap: var(--wpds-dimension-gap-sm);
 }
 

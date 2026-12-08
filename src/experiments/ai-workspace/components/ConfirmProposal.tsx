@@ -18,6 +18,8 @@ import { __, _n, sprintf } from '@wordpress/i18n';
  * Internal dependencies
  */
 import ProposedChange from './ProposedChange';
+import ProposalSelection from './ProposalSelection';
+import { RenderedHtml } from './Markdown';
 import {
 	readFollowUp,
 	toEditError,
@@ -771,13 +773,23 @@ export default function ConfirmProposal( {
 
 		return (
 			<section className="ai-workspace__proposal" aria-label={ heading }>
+				<span className="ai-workspace__proposal-status">
+					{ __( 'Awaiting approval', 'ai' ) }
+				</span>
 				<h3 className="ai-workspace__proposal-title">{ heading }</h3>
 				<p className="ai-workspace__proposal-hint">
 					{ __(
-						'Check each change against what is there now. Edit a new value if you like, then apply.',
+						'Nothing has changed yet. Compare the current and proposed values, edit if needed, and uncheck any changes you do not want to apply.',
 						'ai'
 					) }
 				</p>
+				<ProposalSelection
+					selected={ selected }
+					total={ proposal.items.length }
+					selectable={ proposal.items.map( ( item ) => item.key ) }
+					onSelect={ setSelected }
+					disabled={ 'working' === state }
+				/>
 
 				{ proposal.items.map( ( item ) => (
 					<ProposedChange
@@ -837,6 +849,9 @@ export default function ConfirmProposal( {
 
 		return (
 			<section className="ai-workspace__proposal" aria-label={ heading }>
+				<span className="ai-workspace__proposal-status">
+					{ __( 'Awaiting approval', 'ai' ) }
+				</span>
 				<h3 className="ai-workspace__proposal-title">{ heading }</h3>
 				<p className="ai-workspace__proposal-hint">
 					{ sprintf(
@@ -886,26 +901,51 @@ export default function ConfirmProposal( {
 		);
 	}
 
-	const title = createLabel( proposal.items, proposal.items.length );
+	const title = sprintf(
+		/* translators: %d: number of proposed items. */
+		_n(
+			'Review %d proposed item',
+			'Review %d proposed items',
+			proposal.items.length,
+			'ai'
+		),
+		proposal.items.length
+	);
 	const chosen = proposal.items.filter( ( item ) =>
 		selected.includes( item.key )
 	);
 	const bulk = bulkSelectable( proposal );
-	const bulkChosen = bulk.filter( ( key ) => selected.includes( key ) );
 	// Some items would be published or made private; "Select all" skips them.
 	const bulkSkips = bulk.length > 0 && bulk.length < proposal.items.length;
 
 	return (
 		<section className="ai-workspace__proposal" aria-label={ title }>
+			<span className="ai-workspace__proposal-status">
+				{ __( 'Awaiting approval', 'ai' ) }
+			</span>
 			<h3 className="ai-workspace__proposal-title">{ title }</h3>
 			<p className="ai-workspace__proposal-hint">
-				{ 1 === proposal.items.length
-					? __( 'Check it over, then create it.', 'ai' )
-					: __( 'Check the ones you want.', 'ai' ) }
+				{ __(
+					'Nothing has been created yet. Preview the content and select the items you want to create. The button below shows what will be saved.',
+					'ai'
+				) }
 			</p>
+			<ProposalSelection
+				selected={ selected }
+				total={ proposal.items.length }
+				selectable={ bulk }
+				onSelect={ setSelected }
+				disabled={ 'working' === state }
+			/>
 
 			{ proposal.items.map( ( item ) => (
-				<div key={ item.key } className="ai-workspace__proposal-item">
+				<div
+					key={ item.key }
+					className={
+						'ai-workspace__proposal-item' +
+						( selected.includes( item.key ) ? ' is-selected' : '' )
+					}
+				>
 					<CheckboxControl
 						__nextHasNoMarginBottom
 						checked={ selected.includes( item.key ) }
@@ -928,10 +968,8 @@ export default function ConfirmProposal( {
 					) }
 					{ '' !== item.content && (
 						<details className="ai-workspace__proposal-preview">
-							<summary>{ __( 'Preview', 'ai' ) }</summary>
-							<p className="ai-workspace__proposal-value">
-								{ item.content }
-							</p>
+							<summary>{ __( 'Preview content', 'ai' ) }</summary>
+							<RenderedHtml source={ item.content } />
 						</details>
 					) }
 				</div>
@@ -964,53 +1002,6 @@ export default function ConfirmProposal( {
 				>
 					{ __( 'Discard', 'ai' ) }
 				</Button>
-				{ bulk.length > 0 && (
-					<>
-						<Button
-							variant="link"
-							isDestructive={ bulkChosen.length === bulk.length }
-							disabled={ 'working' === state }
-							onClick={ () =>
-								setSelected( ( current ) =>
-									bulkChosen.length === bulk.length
-										? current.filter(
-												( key ) =>
-													! bulk.includes( key )
-											)
-										: [
-												...current,
-												...bulk.filter(
-													( key ) =>
-														! current.includes(
-															key
-														)
-												),
-											]
-								)
-							}
-						>
-							{ bulkChosen.length === bulk.length
-								? __( 'Select none', 'ai' )
-								: __( 'Select all', 'ai' ) }
-						</Button>
-						<span
-							className="ai-workspace__proposal-hint"
-							role="status"
-							aria-atomic="true"
-						>
-							{ sprintf(
-								/* translators: %d: number of selected proposal items. */
-								_n(
-									'%d item selected',
-									'%d items selected',
-									selected.length,
-									'ai'
-								),
-								selected.length
-							) }
-						</span>
-					</>
-				) }
 			</div>
 			{ bulkSkips && (
 				<p className="ai-workspace__proposal-hint">

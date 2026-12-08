@@ -194,6 +194,14 @@ test.describe( 'AI Workspace update proposals', () => {
 		await expect( field ).toBeFocused();
 		await expect( field ).toHaveValue( NEW_TITLE );
 		await field.fill( 'Welcome, edited by hand' );
+		await item.getByRole( 'button', { name: 'Done editing' } ).click();
+		await expect( field ).toBeHidden();
+		await expect( item ).toContainText( 'Welcome, edited by hand' );
+		await expect( item ).toContainText( 'Edited by you' );
+		const edit = item.getByRole( 'button', { name: /^Edit/ } );
+		await expect( edit ).toBeFocused();
+		await edit.click();
+		await expect( field ).toHaveValue( 'Welcome, edited by hand' );
 
 		await expect(
 			item.locator( '.ai-workspace__change-current' )
@@ -231,12 +239,14 @@ test.describe( 'AI Workspace update proposals', () => {
 		await item.getByRole( 'button', { name: /^Edit/ } ).click();
 		const field = item.getByRole( 'textbox', { name: 'New title' } );
 		await field.fill( 'x'.repeat( 501 ) );
+		await item.getByRole( 'button', { name: 'Done editing' } ).click();
 		await card.getByRole( 'button', { name: 'Apply 1 change' } ).click();
 
 		await expect( item ).toContainText(
 			'A title can be at most 500 characters long.'
 		);
 		await expect( field ).toBeEditable();
+		await expect( field ).toBeFocused();
 		await expect(
 			card.getByRole( 'button', { name: 'Apply 1 change' } )
 		).toBeEnabled();
@@ -245,6 +255,8 @@ test.describe( 'AI Workspace update proposals', () => {
 		);
 
 		await field.fill( 'A shorter title' );
+		await expect( field ).toBeVisible();
+		await item.getByRole( 'button', { name: 'Done editing' } ).click();
 		await card.getByRole( 'button', { name: 'Apply 1 change' } ).click();
 		await expect(
 			page.getByRole( 'region', { name: 'Updated 1 change' } )

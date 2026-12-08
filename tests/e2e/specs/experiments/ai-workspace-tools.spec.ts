@@ -449,7 +449,7 @@ test.describe( 'AI Workspace proposal confirmation', () => {
 		await page.getByRole( 'button', { name: 'Send' } ).click();
 
 		const review = page.getByRole( 'region', {
-			name: 'Create 1 draft',
+			name: 'Review 1 proposed item',
 		} );
 		await expect( review ).toBeVisible( { timeout: 30000 } );
 
@@ -519,7 +519,7 @@ test.describe( 'AI Workspace proposal confirmation', () => {
 		await page.getByRole( 'button', { name: 'Send' } ).click();
 
 		const review = page.getByRole( 'region', {
-			name: 'Create 1 draft',
+			name: 'Review 1 proposed item',
 		} );
 		await expect( review ).toBeVisible( { timeout: 30000 } );
 
@@ -554,7 +554,7 @@ test.describe( 'AI Workspace proposal confirmation', () => {
 		await page.getByRole( 'button', { name: 'Send' } ).click();
 
 		const review = page.getByRole( 'region', {
-			name: 'Create 1 draft',
+			name: 'Review 1 proposed item',
 		} );
 		await expect( review ).toBeVisible( { timeout: 30000 } );
 
@@ -635,7 +635,7 @@ test.describe( 'AI Workspace proposal confirmation', () => {
 		await page.getByRole( 'button', { name: 'Send' } ).click();
 
 		const review = page.getByRole( 'region', {
-			name: 'Create 1 draft',
+			name: 'Review 1 proposed item',
 		} );
 		await expect( review ).toBeVisible( { timeout: 30000 } );
 
@@ -684,7 +684,7 @@ test.describe( 'AI Workspace proposal card', () => {
 		await page.getByRole( 'button', { name: 'Send' } ).click();
 
 		await expect(
-			page.getByRole( 'region', { name: 'Create 3 drafts' } )
+			page.getByRole( 'region', { name: 'Review 3 proposed items' } )
 		).toBeVisible( { timeout: 30000 } );
 	} );
 
@@ -698,9 +698,11 @@ test.describe( 'AI Workspace proposal card', () => {
 	test( 'starts a batch unchecked, and the button counts what is checked', async ( {
 		page,
 	} ) => {
-		const card = page.getByRole( 'region', { name: 'Create 3 drafts' } );
+		const card = page.getByRole( 'region', {
+			name: 'Review 3 proposed items',
+		} );
 		const selectedCount = card.getByRole( 'status' );
-		await expect( selectedCount ).toHaveText( '0 items selected' );
+		await expect( selectedCount ).toHaveText( '0 of 3 selected' );
 
 		// Each item in a batch is chosen deliberately, so none starts checked.
 		await expect(
@@ -720,17 +722,17 @@ test.describe( 'AI Workspace proposal card', () => {
 
 		await card.getByRole( 'checkbox', { name: SERIES[ 1 ] } ).check();
 		await expect( create ).toHaveText( 'Create 1 draft' );
-		await expect( selectedCount ).toHaveText( '1 item selected' );
+		await expect( selectedCount ).toHaveText( '1 of 3 selected' );
 		await expect( create ).toBeEnabled();
 
 		await card.getByRole( 'checkbox', { name: SERIES[ 0 ] } ).check();
 		await card.getByRole( 'checkbox', { name: SERIES[ 2 ] } ).check();
 		await expect( create ).toHaveText( 'Create 3 drafts' );
-		await expect( selectedCount ).toHaveText( '3 items selected' );
+		await expect( selectedCount ).toHaveText( '3 of 3 selected' );
 
 		await card.getByRole( 'checkbox', { name: SERIES[ 0 ] } ).uncheck();
 		await expect( create ).toHaveText( 'Create 2 drafts' );
-		await expect( selectedCount ).toHaveText( '2 items selected' );
+		await expect( selectedCount ).toHaveText( '2 of 3 selected' );
 
 		// "Select all" checks what is left, and clearing it unchecks everything.
 		const all = card.getByRole( 'button', {
@@ -749,14 +751,14 @@ test.describe( 'AI Workspace proposal card', () => {
 			.getByRole( 'button', { name: 'Select none', exact: true } )
 			.press( 'Space' );
 		await expect( create ).toHaveText( 'Create 0 drafts' );
-		await expect( selectedCount ).toHaveText( '0 items selected' );
+		await expect( selectedCount ).toHaveText( '0 of 3 selected' );
 
 		await expect(
 			card.getByText( 'Blocks are the pieces a page is built from.', {
 				exact: false,
 			} )
 		).toBeHidden();
-		await card.getByText( 'Preview' ).first().click();
+		await card.getByText( 'Preview content' ).first().click();
 		await expect(
 			card.getByText( 'Blocks are the pieces a page is built from.', {
 				exact: false,
@@ -825,7 +827,9 @@ test.describe( 'AI Workspace proposal card', () => {
  * @param page The page fixture from the test context.
  */
 async function checkSeries( page: Page ): Promise< void > {
-	const card = page.getByRole( 'region', { name: 'Create 3 drafts' } );
+	const card = page.getByRole( 'region', {
+		name: 'Review 3 proposed items',
+	} );
 
 	for ( const title of SERIES ) {
 		await card.getByRole( 'checkbox', { name: title } ).check();

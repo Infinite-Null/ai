@@ -83,8 +83,12 @@ function ProposedChange( {
 } ) {
 	const label = changeLabel( item );
 	const notice = liveNotice( item );
-	const isEditing = null !== edit;
+	const [ editorOpen, setEditorOpen ] = useState( false );
+	// A rejected edit stays visible so its validation message can be corrected.
+	const isEditing = null !== edit && ( editorOpen || '' !== error );
 	const field = useRef< HTMLInputElement & HTMLTextAreaElement >( null );
+	const editButton = useRef< HTMLButtonElement >( null );
+	const wasEditing = useRef( false );
 
 	// Focus moves into the field only when the person opened it, not on load.
 	const [ opened, setOpened ] = useState( false );
@@ -95,6 +99,20 @@ function ProposedChange( {
 			setOpened( false );
 		}
 	}, [ opened, isEditing ] );
+
+	useEffect( () => {
+		if ( '' !== error ) {
+			setEditorOpen( true );
+			field.current?.focus();
+		}
+	}, [ error ] );
+
+	useEffect( () => {
+		if ( wasEditing.current && ! isEditing ) {
+			editButton.current?.focus();
+		}
+		wasEditing.current = isEditing;
+	}, [ isEditing ] );
 
 	const fieldLabel = editFieldLabel( item );
 
@@ -149,9 +167,10 @@ function ProposedChange( {
 			role="group"
 			aria-label={ label }
 			className={
-				'' === error
+				( isSelected ? 'is-selected ' : '' ) +
+				( '' === error
 					? 'ai-workspace__proposal-item ai-workspace__change'
-					: 'ai-workspace__proposal-item ai-workspace__change has-error'
+					: 'ai-workspace__proposal-item ai-workspace__change has-error' )
 			}
 		>
 			<CheckboxControl
@@ -174,14 +193,17 @@ function ProposedChange( {
 				</div>
 				<div className="ai-workspace__change-new">
 					<span className="ai-workspace__change-heading">
-						{ __( 'New', 'ai' ) }
+						{ __( 'Proposed', 'ai' ) }
 					</span>
-					{ null === edit ? (
-						<Value field={ item.field } value={ item.value } />
+					{ ! isEditing ? (
+						<Value
+							field={ item.field }
+							value={ edit ?? item.value }
+						/>
 					) : (
 						editor
 					) }
-					{ null !== edit && 'content' === item.field && (
+					{ isEditing && 'content' === item.field && (
 						<div className="ai-workspace__change-preview">
 							<span className="ai-workspace__change-heading">
 								{ __( 'Preview', 'ai' ) }
@@ -206,14 +228,15 @@ function ProposedChange( {
 				{ isEditing ? (
 					<Button
 						size="compact"
-						variant="tertiary"
-						disabled={ disabled }
-						onClick={ () => onEdit( item.key, null ) }
+						variant="secondary"
+						disabled={ disabled || '' !== error }
+						onClick={ () => setEditorOpen( false ) }
 					>
-						{ __( 'Undo edit', 'ai' ) }
+						{ __( 'Done editing', 'ai' ) }
 					</Button>
 				) : (
 					<Button
+						ref={ editButton }
 						size="compact"
 						variant="secondary"
 						disabled={ disabled }
@@ -224,12 +247,31 @@ function ProposedChange( {
 						) }
 						showTooltip={ false }
 						onClick={ () => {
-							onEdit( item.key, item.value );
+							onEdit( item.key, edit ?? item.value );
+							setEditorOpen( true );
 							setOpened( true );
 						} }
 					>
-						{ __( 'Edit', 'ai' ) }
+						{ __( 'Edit proposed value', 'ai' ) }
 					</Button>
+				) }
+				{ null !== edit && (
+					<Button
+						size="compact"
+						variant="tertiary"
+						disabled={ disabled }
+						onClick={ () => {
+							onEdit( item.key, null );
+							setEditorOpen( false );
+						} }
+					>
+						{ __( 'Undo edit', 'ai' ) }
+					</Button>
+				) }
+				{ null !== edit && edit !== item.value && ! isEditing && (
+					<span className="ai-workspace__proposal-hint">
+						{ __( 'Edited by you', 'ai' ) }
+					</span>
 				) }
 			</div>
 		</div>
